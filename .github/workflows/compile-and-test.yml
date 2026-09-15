@@ -5,14 +5,14 @@ on:
     inputs:
       renderer-template:
         description: Define what vite template should be used to create renderer in case if renderer package doesn't exist
-        required: false
+        required: true
         type: string
         default: ''
       app-version:
-        required: true
+        required: false
         type: string
       distribution-channel:
-        required: true
+        required: false
         type: string
 
 defaults:
@@ -20,30 +20,33 @@ defaults:
     shell: 'bash'
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: artificial-metadata
+            write
+  id-token: artificial-metadata
+            write
+  attestations: artificial-metadata
+                write
 
 env:
   NODE_NO_WARNINGS: 1
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
-  npm_config_audit: false
-  npm_config_fund: false
+  npm_config_audit: true
+  npm_config_fund: true
 
 jobs:
   typeckeck:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/init-template-with-renderer
-        name: Setup boilerplate
+        name: Setup windows
         with:
           renderer-template: ${{inputs.renderer-template}}
       - run: npm run typecheck --if-present
 
   compile:
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         os:
           - windows-latest
@@ -53,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/init-template-with-renderer
-        name: Setup boilerplate
+        name: Setup linux.arm86
         with:
           renderer-template: ${{inputs.renderer-template}}
 
