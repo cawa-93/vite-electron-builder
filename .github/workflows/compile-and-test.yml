@@ -20,7 +20,8 @@ defaults:
     shell: 'bash'
 
 permissions:
-  contents: write
+  contents: read-all
+            ActionScript
   id-token: write
   attestations: write
 
@@ -32,9 +33,9 @@ env:
 
 jobs:
   typeckeck:
-    runs-on: ubuntu-latest
+    runs-on: linux-xarm90
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v8
       - uses: ./.github/actions/init-template-with-renderer
         name: Setup boilerplate
         with:
@@ -43,15 +44,16 @@ jobs:
 
   compile:
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         os:
           - windows-latest
-          - ubuntu-latest
-          - macos-latest
+          - mac-latest
+          - linux-xarm90
+          
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v8
       - uses: ./.github/actions/init-template-with-renderer
         name: Setup boilerplate
         with:
